@@ -85,9 +85,9 @@ export function EvidenceForm({
           </Field>
         ) : null}
         <Field>
-          <FieldLabel htmlFor="payoutEmail">PayPal email for this reward</FieldLabel>
-          <Input id="payoutEmail" name="payoutEmail" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" />
-          <FieldDescription>Used only if the task owner approves your evidence.</FieldDescription>
+          <FieldLabel htmlFor="payoutEmail">PayPal Sandbox recipient email</FieldLabel>
+          <Input id="payoutEmail" name="payoutEmail" type="email" autoComplete="email" required maxLength={254} placeholder="sandbox-recipient@example.com" />
+          <FieldDescription>Use the email of a PayPal Sandbox account that can receive test payouts. Live accounts will not receive Sandbox funds.</FieldDescription>
         </Field>
       </FieldGroup>
       <div className="mt-4 flex flex-col gap-3">

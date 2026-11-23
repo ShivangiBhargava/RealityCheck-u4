@@ -24,7 +24,7 @@ type Props = {
   isOwner: boolean
   mySubmission: Submission | null
   ownerSubmissions: OwnerSubmission[]
-  paypalStatus: 'connected' | 'not_connected' | 'unavailable'
+  paypalStatus: 'configured' | 'not_configured'
 }
 
 export function TaskDetailsView({
@@ -104,7 +104,6 @@ export function TaskDetailsView({
                       ownerView
                       submitterName={submitterName}
                       paypalStatus={paypalStatus}
-                      returnTo={`/tasks/${task.id}`}
                     />
                   ))}
                 </div>

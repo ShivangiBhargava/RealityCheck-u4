@@ -3,7 +3,7 @@ import { AppShell } from '@/components/app-shell'
 import { TaskDetailsView } from '@/components/task-details-view'
 import { requireUser } from '@/lib/auth-helpers'
 import { getTaskPageData } from '@/lib/queries'
-import { getPayPalConnectionStatus } from '@/lib/paypal'
+import { getPayPalSandboxStatus } from '@/lib/paypal'
 
 type PageProps = {
   params: Promise<{ taskId: string }>
@@ -25,8 +25,8 @@ export default async function TaskPage({ params }: PageProps) {
         submission.status === 'paid',
     )
   const paypalStatus = needsPayPalStatus
-    ? await getPayPalConnectionStatus(user.id)
-    : 'not_connected'
+    ? getPayPalSandboxStatus()
+    : 'not_configured'
 
   return (
     <AppShell user={user} active={data.isOwner ? 'account' : 'explore'}>

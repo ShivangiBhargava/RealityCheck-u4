@@ -16,7 +16,6 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { ConnectPayPalButton } from '@/components/connect-paypal-button'
 import { TaskCard } from '@/components/task-card'
 import { formatDate, formatMoney, getSubmissionStatusLabel } from '@/lib/format'
 import type { getAccountData } from '@/lib/queries'
@@ -26,7 +25,7 @@ type AccountData = Awaited<ReturnType<typeof getAccountData>>
 
 type Props = {
   user: { name: string; email: string }
-  paypalStatus: 'connected' | 'not_connected' | 'unavailable'
+  paypalStatus: 'configured' | 'not_configured'
   data: AccountData
 }
 
@@ -36,7 +35,7 @@ export function AccountView({ user, paypalStatus, data }: Props) {
       <header>
         <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">Your account</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">My activity</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Manage your profile, tasks, submissions, and sandbox payout connection.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Manage your profile, tasks, submissions, and Sandbox payout setup.</p>
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -65,29 +64,24 @@ export function AccountView({ user, paypalStatus, data }: Props) {
             <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-semibold">PayPal payouts</h2>
-                <Badge variant={paypalStatus === 'connected' ? 'default' : 'outline'}>
-                  {paypalStatus === 'connected' ? 'Connected' : paypalStatus === 'unavailable' ? 'Unavailable' : 'Not connected'}
+                <Badge variant={paypalStatus === 'configured' ? 'default' : 'outline'}>
+                  {paypalStatus === 'configured' ? 'Sandbox ready' : 'Not configured'}
                 </Badge>
               </div>
-              <CardDescription>Per-user authorization for RealityCheck sandbox rewards.</CardDescription>
+              <CardDescription>Shared PayPal Sandbox sender for approved contributor rewards.</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            {paypalStatus === 'connected' ? (
+            {paypalStatus === 'configured' ? (
               <Alert>
                 <CheckCircle2 aria-hidden="true" />
-                <AlertTitle>Ready for sandbox payouts</AlertTitle>
-                <AlertDescription>Live payments are not enabled in this app.</AlertDescription>
+                <AlertTitle>Sandbox payouts enabled</AlertTitle>
+                <AlertDescription>Approved rewards can be sent to Sandbox recipient accounts. Live PayPal transfers are disabled.</AlertDescription>
               </Alert>
-            ) : paypalStatus === 'not_connected' ? (
-              <>
-                <p className="text-sm leading-relaxed text-muted-foreground">Connect the PayPal account you want to use when approving a contributor&apos;s reward.</p>
-                <ConnectPayPalButton returnTo="/account" />
-              </>
             ) : (
               <Alert variant="destructive">
-                <AlertTitle>Could not check the connection</AlertTitle>
-                <AlertDescription>Refresh this page and try again.</AlertDescription>
+                <AlertTitle>Sandbox payout credentials missing</AlertTitle>
+                <AlertDescription>Configure the PayPal Sandbox REST app Client ID and Secret in project environment variables.</AlertDescription>
               </Alert>
             )}
           </CardContent>

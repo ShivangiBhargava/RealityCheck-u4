@@ -1,3 +1,4 @@
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import {
   Card,
@@ -5,7 +6,6 @@ import {
   CardDescription,
   CardHeader,
 } from '@/components/ui/card'
-import { ConnectPayPalButton } from '@/components/connect-paypal-button'
 import { PayoutControls } from '@/components/payout-controls'
 import { ReviewControls } from '@/components/review-controls'
 import { Separator } from '@/components/ui/separator'
@@ -21,8 +21,7 @@ type Props = {
   rewardCents: number
   ownerView: boolean
   submitterName?: string
-  paypalStatus?: 'connected' | 'not_connected' | 'unavailable'
-  returnTo?: string
+  paypalStatus?: 'configured' | 'not_configured'
 }
 
 function reviewOutcomeLabel(outcome: EvidenceReview['outcome']) {
@@ -37,8 +36,7 @@ export function SubmissionCard({
   rewardCents,
   ownerView,
   submitterName,
-  paypalStatus = 'not_connected',
-  returnTo = '/account',
+  paypalStatus = 'not_configured',
 }: Props) {
   const review = submission.aiReview as EvidenceReview
   const reviewVariant =
@@ -112,20 +110,18 @@ export function SubmissionCard({
         ) : null}
         {ownerView && ['approved', 'payout_submitted', 'paid'].includes(submission.status) ? (
           <div className="flex flex-col gap-3 border-t border-border pt-4">
-            {paypalStatus === 'connected' ? (
+            {paypalStatus === 'configured' ? (
               <PayoutControls
                 submissionId={submission.id}
                 payoutStatus={submission.payoutStatus}
                 payoutBatchId={submission.payoutBatchId}
                 rewardLabel={formatMoney(rewardCents)}
               />
-            ) : paypalStatus === 'not_connected' ? (
-              <div className="flex flex-col gap-2">
-                <p className="text-sm text-muted-foreground">Connect your PayPal account to send this sandbox reward.</p>
-                <ConnectPayPalButton returnTo={returnTo} />
-              </div>
             ) : (
-              <p className="text-sm text-muted-foreground">PayPal connection status is unavailable. Refresh and try again.</p>
+              <Alert variant="destructive">
+                <AlertTitle>Sandbox payouts are not configured</AlertTitle>
+                <AlertDescription>The project owner must configure the PayPal Sandbox REST app before rewards can be sent.</AlertDescription>
+              </Alert>
             )}
           </div>
         ) : null}
