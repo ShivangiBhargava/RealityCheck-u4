@@ -10,6 +10,9 @@ const securityHeaders = [
 ]
 
 const nextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   images: {
     unoptimized: true,
   },

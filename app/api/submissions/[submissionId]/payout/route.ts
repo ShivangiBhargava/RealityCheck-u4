@@ -4,8 +4,13 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { submissions, tasks } from '@/lib/db/schema'
 import { getRequestUser } from '@/lib/auth-helpers'
-import { getPayPalTokenForUser } from '@/lib/paypal'
-import { NoValidTokenError, UserAuthorizationRequiredError } from '@vercel/connect'
+import {
+  getPayPalAccessToken,
+  PAYPAL_SANDBOX_API_ORIGIN,
+  PayPalOAuthError,
+  PayPalPayoutPermissionError,
+  PayPalSandboxConfigurationError,
+} from '@/lib/paypal'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
@@ -41,7 +46,7 @@ function getPayPalRejectionMessage(name: string) {
       return 'The PayPal Sandbox sender does not have enough funds. Add Sandbox balance and try again.'
     case 'AUTHORIZATION_ERROR':
     case 'PERMISSION_DENIED':
-      return 'PayPal denied payout access. Reconnect the Sandbox sender account and verify Payouts permission is enabled.'
+      return 'PayPal denied payout access. Verify Payouts permission is enabled for the Sandbox REST app.'
     case 'VALIDATION_ERROR':
       return 'PayPal rejected the payout details. Verify the recipient’s PayPal Sandbox email and task reward amount.'
     default:
@@ -89,20 +94,31 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
   let accessToken: string
   try {
-    accessToken = await getPayPalTokenForUser(user.id)
+    accessToken = await getPayPalAccessToken()
   } catch (error) {
-    if (
-      error instanceof UserAuthorizationRequiredError ||
-      error instanceof NoValidTokenError
-    ) {
+    if (error instanceof PayPalSandboxConfigurationError) {
       return NextResponse.json(
-        { error: 'Connect your PayPal account first.', code: 'paypal_authorization_required' },
-        { status: 409 },
+        { error: 'PayPal Sandbox REST app credentials are not configured.' },
+        { status: 503 },
       )
     }
-    console.error('[realitycheck] PayPal token was unavailable')
+    if (error instanceof PayPalPayoutPermissionError) {
+      return NextResponse.json(
+        { error: 'Enable Payouts for the PayPal Sandbox REST app before sending rewards.' },
+        { status: 503 },
+      )
+    }
+    console.error('[realitycheck] PayPal Sandbox OAuth failed', {
+      status: error instanceof PayPalOAuthError ? error.status : undefined,
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    })
     return NextResponse.json(
-      { error: 'PayPal is temporarily unavailable. Please try again.' },
+      {
+        error:
+          error instanceof PayPalOAuthError && error.status === 401
+            ? 'PayPal Sandbox rejected the REST app credentials. Verify its Sandbox Client ID and Secret.'
+            : 'PayPal Sandbox is temporarily unavailable. Please try again.',
+      },
       { status: 503 },
     )
   }
@@ -135,7 +151,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
   let response: Response
   try {
-    response = await fetch('https://api-m.sandbox.paypal.com/v1/payments/payouts', {
+    response = await fetch(`${PAYPAL_SANDBOX_API_ORIGIN}/v1/payments/payouts`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -163,7 +179,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
         ],
       }),
       cache: 'no-store',
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(20_000),
     })
   } catch {
     await markPayoutStatus(submissionId, 'unknown')

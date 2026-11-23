@@ -2,14 +2,12 @@ import { AppShell } from '@/components/app-shell'
 import { AccountView } from '@/components/account-view'
 import { requireUser } from '@/lib/auth-helpers'
 import { getAccountData } from '@/lib/queries'
-import { getPayPalConnectionStatus } from '@/lib/paypal'
+import { getPayPalSandboxStatus } from '@/lib/paypal'
 
 export default async function AccountPage() {
   const user = await requireUser()
-  const [data, paypalStatus] = await Promise.all([
-    getAccountData(user.id),
-    getPayPalConnectionStatus(user.id),
-  ])
+  const data = await getAccountData(user.id)
+  const paypalStatus = getPayPalSandboxStatus()
 
   return (
     <AppShell user={user} active="account">

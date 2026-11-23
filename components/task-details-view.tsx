@@ -24,7 +24,7 @@ type Props = {
   isOwner: boolean
   mySubmission: Submission | null
   ownerSubmissions: OwnerSubmission[]
-  paypalStatus: 'connected' | 'not_connected' | 'unavailable'
+  paypalStatus: 'configured' | 'not_configured'
 }
 
 export function TaskDetailsView({
@@ -104,7 +104,6 @@ export function TaskDetailsView({
                       ownerView
                       submitterName={submitterName}
                       paypalStatus={paypalStatus}
-                      returnTo={`/tasks/${task.id}`}
                     />
                   ))}
                 </div>
@@ -160,7 +159,10 @@ export function TaskDetailsView({
                   <AlertDescription>Your evidence is already on file. The task owner makes the final decision.</AlertDescription>
                 </Alert>
               ) : acceptsSubmissions ? (
-                <EvidenceForm taskId={task.id} />
+                <EvidenceForm
+                  taskId={task.id}
+                  allowTravelerSharing={task.category === 'Accessibility'}
+                />
               ) : (
                 <Alert variant="destructive">
                   <AlertTitle>Submissions are closed</AlertTitle>
